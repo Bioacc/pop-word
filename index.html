@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>网络流行词大赏 · 全民投票</title>
+<style>
+  :root {
+    --ink: #211c15;
+    --paper: #faf6ee;
+    --card: #fffdf7;
+    --muted: #8a8171;
+    --red: #ff5d5d;
+    --yellow: #ffc93c;
+    --green: #4fc98a;
+    --blue: #4d96ff;
+    --purple: #b07cff;
+    --shadow: 4px 4px 0 var(--ink);
+    --radius: 14px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    background-image: radial-gradient(#e9e2d2 1.2px, transparent 1.2px);
+    background-size: 26px 26px;
+    line-height: 1.6;
+    padding-bottom: 60px;
+  }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 20px; }
+
+  /* ---------- hero ---------- */
+  header { padding: 56px 0 8px; text-align: center; }
+  .kicker {
+    display: inline-block;
+    border: 2px solid var(--ink);
+    background: var(--yellow);
+    border-radius: 999px;
+    padding: 4px 16px;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 2px;
+    box-shadow: 3px 3px 0 var(--ink);
+    transform: rotate(-2deg);
+  }
+  h1 {
+    font-size: clamp(38px, 7vw, 68px);
+    font-weight: 900;
+    letter-spacing: 2px;
+    margin: 18px 0 8px;
+    line-height: 1.2;
+    user-select: none;
+  }
+  h1 .hl {
+    background: linear-gradient(transparent 62%, var(--yellow) 62%, var(--yellow) 94%, transparent 94%);
+    padding: 0 4px;
+  }
+  .sub { color: var(--muted); font-size: 16px; }
+
+  /* ---------- 宗旨 ---------- */
+  .creed {
+    margin: 30px auto 0;
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .creed-title { width: 100%; text-align: center; font-weight: 800; font-size: 15px; letter-spacing: 4px; color: var(--muted); }
+  .creed-item {
+    border: 2px solid var(--ink);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 14px 22px;
+    min-width: 150px;
+    max-width: 250px;
+    flex: 1 1 150px;
+    text-align: center;
+  }
+  .creed-item b { display: block; font-size: 20px; font-weight: 900; letter-spacing: 2px; }
+  .creed-item span { display: block; font-size: 12.5px; margin-top: 4px; color: var(--ink); opacity: .75; }
+  .creed-item:nth-child(2) { background: var(--red); color: #fff; transform: rotate(-1.5deg); }
+  .creed-item:nth-child(3) { background: var(--green); color: #fff; transform: rotate(1deg); }
+  .creed-item:nth-child(4) { background: var(--blue); color: #fff; transform: rotate(-1deg); }
+
+  /* ---------- form ---------- */
+  .add-panel {
+    margin: 40px auto 0;
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius);
+    box-shadow: 6px 6px 0 var(--ink);
+    padding: 22px 24px;
+  }
+  .add-panel h2 { font-size: 18px; font-weight: 900; margin-bottom: 4px; }
+  .add-panel p { font-size: 13.5px; color: var(--muted); margin-bottom: 14px; }
+  .add-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .add-row input {
+    flex: 1 1 180px;
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 15px;
+    background: #fff;
+    font-family: inherit;
+    outline: none;
+  }
+  .add-row input:focus { background: #fffbe9; }
+  .add-row button {
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    background: var(--ink);
+    color: #fff;
+    font-weight: 900;
+    font-size: 15px;
+    padding: 11px 26px;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 rgba(33,28,21,.35);
+    transition: transform .08s, box-shadow .08s;
+    font-family: inherit;
+  }
+  .add-row button:active { transform: translate(2px, 2px); box-shadow: 0 0 0 rgba(0,0,0,0); }
+
+  /* ---------- toolbar ---------- */
+  .toolbar {
+    margin: 34px 0 18px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .count-pill { font-weight: 800; font-size: 14px; background: #efe8d6; border: 2px solid var(--ink); border-radius: 999px; padding: 5px 14px; }
+  .search {
+    flex: 1 1 200px;
+    min-width: 160px;
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #fff;
+    outline: none;
+  }
+  .sort-group { display: flex; border: 2px solid var(--ink); border-radius: 10px; overflow: hidden; }
+  .sort-group button {
+    border: none;
+    background: #fff;
+    padding: 9px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .sort-group button + button { border-left: 2px solid var(--ink); }
+  .sort-group button.on { background: var(--ink); color: var(--yellow); }
+
+  /* ---------- grid ---------- */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
+  .card {
+    position: relative;
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 18px 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow: hidden;
+    transition: transform .12s;
+  }
+  .card:hover { transform: translateY(-3px); }
+  .card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 8px;
+  }
+  .card:nth-child(5n+1)::before { background: var(--red); }
+  .card:nth-child(5n+2)::before { background: var(--yellow); }
+  .card:nth-child(5n+3)::before { background: var(--green); }
+  .card:nth-child(5n+4)::before { background: var(--blue); }
+  .card:nth-child(5n+5)::before { background: var(--purple); }
+  .card.off { opacity: .55; }
+  .rank {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    font-weight: 900;
+    font-size: 13px;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    padding: 1px 8px;
+    background: #fff;
+  }
+  .rank.top { background: var(--yellow); }
+  .term { font-size: 24px; font-weight: 900; letter-spacing: 1px; padding-right: 56px; word-break: break-all; }
+  .note { font-size: 13.5px; color: var(--muted); min-height: 0; word-break: break-all; }
+  .meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+  .vote-row { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+  .votes { font-size: 26px; font-weight: 900; min-width: 34px; text-align: center; font-variant-numeric: tabular-nums; }
+  .votes small { font-size: 12px; font-weight: 700; color: var(--muted); margin-left: 2px; }
+  .vote-btn {
+    flex: 1;
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    padding: 9px 10px;
+    font-size: 15px;
+    font-weight: 900;
+    cursor: pointer;
+    font-family: inherit;
+    background: var(--yellow);
+    transition: transform .08s, background .15s;
+    box-shadow: 3px 3px 0 rgba(33,28,21,.3);
+  }
+  .vote-btn:active { transform: translate(2px, 2px); box-shadow: none; }
+  .vote-btn.voted { background: #fff; }
+  .vote-btn.voted:hover { background: #ffe9e9; }
+  .admin-actions, .own-actions { display: none; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  body.admin .admin-actions { display: flex; }
+  .card.mine .own-actions { display: flex; }
+  body.admin .card.mine .own-actions { display: none; }
+  .mini-btn {
+    flex: 1 1 60px;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    background: #fff;
+    padding: 6px 8px;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .mini-btn.warn { background: #ffe3e3; }
+  .mini-btn:hover { background: #fff3c9; }
+  .mini-btn.warn:hover { background: #ffc9c9; }
+
+  .empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    border: 2px dashed var(--muted);
+    border-radius: var(--radius);
+    padding: 40px 20px;
+    color: var(--muted);
+    font-weight: 700;
+    background: rgba(255,255,255,.6);
+  }
+
+  /* ---------- admin bar & footer ---------- */
+  .admin-bar {
+    display: none;
+    margin: 26px auto 0;
+    width: fit-content;
+    background: var(--ink);
+    color: var(--yellow);
+    border-radius: 999px;
+    padding: 6px 8px 6px 20px;
+    font-weight: 800;
+    font-size: 14px;
+    border: 2px solid var(--ink);
+    box-shadow: var(--shadow);
+    gap: 10px;
+    align-items: center;
+  }
+  body.admin .admin-bar { display: flex; }
+  .admin-bar button {
+    border: 2px solid var(--yellow);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--yellow);
+    font-weight: 800;
+    font-size: 12.5px;
+    padding: 4px 12px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .admin-bar button:hover { background: rgba(255,201,60,.2); }
+
+  .rules {
+    margin-top: 46px;
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px 24px;
+  }
+  .rules h2 { font-size: 16px; font-weight: 900; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .rules h2::before {
+    content: "!";
+    width: 22px; height: 22px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: var(--yellow);
+    font-size: 13px;
+    font-weight: 900;
+    flex: none;
+  }
+  .rules ul { list-style: none; }
+  .rules li {
+    font-size: 13.5px;
+    color: #55503f;
+    padding: 4px 0 4px 18px;
+    position: relative;
+  }
+  .rules li::before {
+    content: "";
+    position: absolute;
+    left: 2px; top: 13px;
+    width: 7px; height: 7px;
+    background: var(--red);
+    border: 1.5px solid var(--ink);
+    border-radius: 2px;
+    transform: rotate(45deg);
+  }
+  footer { margin-top: 26px; text-align: center; color: var(--muted); font-size: 13px; }
+
+  /* ---------- modal & toast ---------- */
+  .modal-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(33,28,21,.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 20px;
+  }
+  .modal-mask.show { display: flex; }
+  .modal {
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius);
+    box-shadow: 8px 8px 0 var(--ink);
+    padding: 26px;
+    width: 100%;
+    max-width: 400px;
+    max-height: 86vh;
+    overflow-y: auto;
+  }
+  .modal.wide { max-width: 520px; }
+  .modal h3 { font-weight: 900; font-size: 18px; margin-bottom: 12px; }
+  .modal input {
+    width: 100%;
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+    margin-bottom: 14px;
+  }
+  .modal .btns { display: flex; gap: 10px; justify-content: flex-end; }
+  .modal .btns button {
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    padding: 9px 20px;
+    font-weight: 800;
+    font-size: 14px;
+    cursor: pointer;
+    font-family: inherit;
+    background: #fff;
+  }
+  .modal .btns button.primary { background: var(--ink); color: #fff; }
+
+  .acct-list { display: flex; flex-direction: column; }
+  .acct-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 2px;
+    border-bottom: 2px dashed #e5ddc8;
+  }
+  .acct-row:last-child { border-bottom: none; }
+  .acct-info { flex: 1; min-width: 0; }
+  .acct-id { font-weight: 900; font-size: 14px; word-break: break-all; }
+  .acct-stat { font-size: 12.5px; color: var(--muted); }
+  .acct-terms { font-size: 12px; color: #6d6754; margin-top: 2px; word-break: break-all; }
+  .acct-row.banned .acct-id { color: var(--red); }
+  .badge-ban {
+    display: inline-block;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    background: var(--red);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 0 6px;
+    margin-left: 6px;
+    vertical-align: 2px;
+  }
+  .acct-row .mini-btn { flex: none; width: 74px; }
+  .acct-empty { text-align: center; color: var(--muted); font-weight: 700; padding: 26px 0; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 34px;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--ink);
+    color: #fff;
+    border-radius: 999px;
+    padding: 11px 24px;
+    font-size: 14.5px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s, transform .2s;
+    z-index: 99;
+    max-width: 90vw;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.err { background: var(--red); }
+
+  @media (max-width: 560px) {
+    header { padding-top: 40px; }
+    .creed-item { min-width: 132px; padding: 12px 14px; }
+    .term { font-size: 21px; }
+    .acct-row .mini-btn { width: 64px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="kicker">全 民 投 票 · 即 时 开 张</span>
+    <h1 id="titleHit">网络流行词<span class="hl">大赏</span></h1>
+    <p class="sub">你一票，我一票，哪个词最出圈，咱们说了算</p>
+
+    <div class="creed">
+      <div class="creed-title">本 榜 宗 旨</div>
+      <div class="creed-item"><b>娱乐性</b><span>图一乐，别当真</span></div>
+      <div class="creed-item"><b>非正式性</b><span>不代表任何官方认定</span></div>
+      <div class="creed-item"><b>非经济性</b><span>生意经、行业黑话、专业术语？这边不收哦</span></div>
+    </div>
+  </header>
+
+  <section class="add-panel">
+    <h2>提名新词</h2>
+    <p>想到什么好玩的词？写上来让大家投。每个词限 24 字，可附一句备注。</p>
+    <form class="add-row" id="addForm">
+      <input id="termInput" type="text" maxlength="24" placeholder="流行词，比如：那咋了" required>
+      <input id="noteInput" type="text" maxlength="80" placeholder="一句话备注（可空）">
+      <button type="submit">上榜</button>
+    </form>
+  </section>
+
+  <div class="toolbar">
+    <span class="count-pill" id="countPill">共 0 个词</span>
+    <input class="search" id="searchInput" type="text" placeholder="搜一搜榜上的词…">
+    <div class="sort-group">
+      <button id="sortHot" class="on">最热</button>
+      <button id="sortNew">最新</button>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="admin-bar">
+    <span>管理员模式</span>
+    <button id="acctBtn">账号管理</button>
+    <button id="exitAdminBtn">退出</button>
+  </div>
+
+  <section class="rules">
+    <h2>提醒</h2>
+    <ul>
+      <li>不得上传违法违规、低俗、不健康的词语</li>
+      <li>不建议上传涉及社会争议的词语，容易引战也容易被删</li>
+      <li>违规词条可能被隐藏或删除，情节严重者的账号将被禁言</li>
+      <li>按宗旨，与经济运行、商业模式强相关的词及其他专业词汇一般不会被收录，可能被移除</li>
+      <li>本榜纯属娱乐，词条与排名不代表任何立场</li>
+    </ul>
+  </section>
+
+  <footer>
+    每人每个词限投一票，可随时撤回换人 · 发布者可以删除自己发布的词
+  </footer>
+</div>
+
+<!-- 管理员登录 -->
+<div class="modal-mask" id="loginMask">
+  <div class="modal">
+    <h3>管理员登录</h3>
+    <input id="adminPwd" type="password" placeholder="管理员密码" autocomplete="off">
+    <div class="btns">
+      <button id="loginCancel">取消</button>
+      <button class="primary" id="loginGo">登录</button>
+    </div>
+  </div>
+</div>
+
+<!-- 编辑词条 -->
+<div class="modal-mask" id="editMask">
+  <div class="modal">
+    <h3>编辑词条</h3>
+    <input id="editTerm" type="text" maxlength="24" placeholder="流行词">
+    <input id="editNote" type="text" maxlength="80" placeholder="备注（可空）">
+    <div class="btns">
+      <button id="editCancel">取消</button>
+      <button class="primary" id="editSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 账号管理 -->
+<div class="modal-mask" id="acctMask">
+  <div class="modal wide">
+    <h3>账号管理</h3>
+    <div class="acct-list" id="acctList"><div class="acct-empty">加载中…</div></div>
+    <div class="btns" style="margin-top:16px">
+      <button class="primary" id="acctClose">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var VOTER_KEY = 'popword-voter-id';
+  var ADMIN_KEY = 'popword-admin-key';
+
+  var voterId = localStorage.getItem(VOTER_KEY);
+  if (!voterId) {
+    voterId = (crypto.randomUUID && crypto.randomUUID()) ||
+      ('v-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10));
+    localStorage.setItem(VOTER_KEY, voterId);
+  }
+  var adminKey = localStorage.getItem(ADMIN_KEY) || '';
+
+  var state = { words: [], sort: 'hot', keyword: '' };
+
+  var grid = document.getElementById('grid');
+  var countPill = document.getElementById('countPill');
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+
+  function toast(msg, isErr) {
+    toastEl.textContent = msg;
+    toastEl.className = 'toast show' + (isErr ? ' err' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.className = 'toast'; }, 2400);
+  }
+
+  function api(method, url, body, admin) {
+    var headers = { 'Content-Type': 'application/json', 'X-Voter-Id': voterId };
+    if (admin && adminKey) headers['X-Admin-Key'] = adminKey;
+    return fetch(url, {
+      method: method,
+      headers: headers,
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok) throw new Error(data.error || ('请求失败 (' + res.status + ')'));
+        return data;
+      });
+    });
+  }
+
+  function load() {
+    return api('GET', '/api/words').then(function (data) {
+      state.words = data.words || [];
+      render();
+    }).catch(function (e) { toast(e.message, true); });
+  }
+
+  function relTime(iso) {
+    var t = new Date(iso).getTime();
+    if (isNaN(t)) return '';
+    var diff = Math.floor((Date.now() - t) / 1000);
+    if (diff < 60) return '刚刚';
+    if (diff < 3600) return Math.floor(diff / 60) + ' 分钟前';
+    if (diff < 86400) return Math.floor(diff / 3600) + ' 小时前';
+    if (diff < 86400 * 30) return Math.floor(diff / 86400) + ' 天前';
+    return new Date(t).toLocaleDateString('zh-CN');
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function sorted() {
+    var list = state.words.slice();
+    if (state.keyword) {
+      var kw = state.keyword.toLowerCase();
+      list = list.filter(function (w) {
+        return (w.term || '').toLowerCase().indexOf(kw) > -1 ||
+          (w.note || '').toLowerCase().indexOf(kw) > -1;
+      });
+    }
+    if (state.sort === 'hot') {
+      list.sort(function (a, b) { return b.votes - a.votes || new Date(b.createdAt) - new Date(a.createdAt); });
+    } else {
+      list.sort(function (a, b) { return new Date(b.createdAt) - new Date(a.createdAt); });
+    }
+    return list;
+  }
+
+  function render() {
+    var list = sorted();
+    countPill.textContent = '共 ' + state.words.length + ' 个词';
+    if (!list.length) {
+      grid.innerHTML = '<div class="empty">' +
+        (state.keyword ? '没搜到相关词条' : '榜上还没有词，来提名第一个吧') + '</div>';
+      return;
+    }
+    grid.innerHTML = list.map(function (w, i) {
+      var rankCls = state.sort === 'hot' && i < 3 ? ' top' : '';
+      return '<article class="card' + (w.hidden ? ' off' : '') + (w.mine ? ' mine' : '') + '" data-id="' + w.id + '">' +
+        '<span class="rank' + rankCls + '">#' + (i + 1) + '</span>' +
+        '<div class="term">' + esc(w.term) + '</div>' +
+        (w.note ? '<div class="note">' + esc(w.note) + '</div>' : '') +
+        '<div class="vote-row">' +
+        '<div class="votes">' + w.votes + '<small>票</small></div>' +
+        '<button class="vote-btn' + (w.voted ? ' voted' : '') + '" data-act="vote">' +
+        (w.voted ? '已投 · 撤回' : '投票') + '</button>' +
+        '</div>' +
+        '<div class="meta"><span>上榜于 ' + relTime(w.createdAt) + '</span>' +
+        '<span>' + (w.mine ? '我发布的' : '') + (w.mine && w.hidden ? ' · ' : '') + (w.hidden ? '[已隐藏]' : '') + '</span></div>' +
+        '<div class="own-actions">' +
+        '<button class="mini-btn warn" data-act="del">删除我的词</button>' +
+        '</div>' +
+        '<div class="admin-actions">' +
+        '<button class="mini-btn" data-act="toggle">' + (w.hidden ? '恢复' : '隐藏') + '</button>' +
+        '<button class="mini-btn" data-act="edit">编辑</button>' +
+        '<button class="mini-btn warn" data-act="del">删除</button>' +
+        '</div>' +
+        '</article>';
+    }).join('');
+  }
+
+  grid.addEventListener('click', function (ev) {
+    var btn = ev.target.closest('button[data-act]');
+    if (!btn) return;
+    var card = btn.closest('.card');
+    var id = Number(card.getAttribute('data-id'));
+    var act = btn.getAttribute('data-act');
+    var isAdmin = !!adminKey;
+
+    if (act === 'vote') {
+      var w = state.words.find(function (x) { return x.id === id; });
+      if (!w) return;
+      var wasVoted = w.voted;
+      w.votes += wasVoted ? -1 : 1;
+      w.voted = !wasVoted;
+      render();
+      api('POST', wasVoted ? '/api/unvote' : '/api/vote', { wordId: id })
+        .then(function () { toast(wasVoted ? '已撤回对「' + w.term + '」的投票' : '已为「' + w.term + '」投票'); })
+        .catch(function (e) { toast(e.message, true); load(); });
+      return;
+    }
+
+    if (act === 'toggle') {
+      var w2 = state.words.find(function (x) { return x.id === id; });
+      api('PATCH', '/api/admin/words/' + id, { hidden: !(w2 && w2.hidden) }, true)
+        .then(load).then(function () { toast('已更新词条状态'); })
+        .catch(function (e) { toast(e.message, true); });
+      return;
+    }
+
+    if (act === 'edit') {
+      var w3 = state.words.find(function (x) { return x.id === id; });
+      document.getElementById('editTerm').value = w3 ? w3.term : '';
+      document.getElementById('editNote').value = (w3 && w3.note) || '';
+      document.getElementById('editMask').setAttribute('data-id', String(id));
+      document.getElementById('editMask').classList.add('show');
+      return;
+    }
+
+    if (act === 'del') {
+      var w4 = state.words.find(function (x) { return x.id === id; });
+      var name = w4 ? w4.term : '';
+      if (!window.confirm('确定删除「' + name + '」？投票记录会一并删除。')) return;
+      api('DELETE', isAdmin ? '/api/admin/words/' + id : '/api/words/' + id, null, isAdmin)
+        .then(load).then(function () { toast('已删除「' + name + '」'); })
+        .catch(function (e) { toast(e.message, true); });
+    }
+  });
+
+  document.getElementById('addForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var term = document.getElementById('termInput').value.trim();
+    var note = document.getElementById('noteInput').value.trim();
+    if (!term) { toast('先填一个流行词', true); return; }
+    api('POST', '/api/words', { term: term, note: note })
+      .then(function () {
+        document.getElementById('termInput').value = '';
+        document.getElementById('noteInput').value = '';
+        toast('「' + term + '」已上榜，快拉票吧');
+        return load();
+      })
+      .catch(function (e) { toast(e.message, true); });
+  });
+
+  document.getElementById('searchInput').addEventListener('input', function (e) {
+    state.keyword = e.target.value.trim();
+    render();
+  });
+
+  document.getElementById('sortHot').addEventListener('click', function () {
+    state.sort = 'hot';
+    document.getElementById('sortHot').classList.add('on');
+    document.getElementById('sortNew').classList.remove('on');
+    render();
+  });
+  document.getElementById('sortNew').addEventListener('click', function () {
+    state.sort = 'new';
+    document.getElementById('sortNew').classList.add('on');
+    document.getElementById('sortHot').classList.remove('on');
+    render();
+  });
+
+  /* ---- admin ---- */
+  function applyAdminUi() {
+    document.body.classList.toggle('admin', !!adminKey);
+  }
+
+  /* 隐蔽入口：3 秒内连点主标题 5 次弹出管理员登录 */
+  var titleClicks = 0;
+  var titleTimer = null;
+  document.getElementById('titleHit').addEventListener('click', function () {
+    if (adminKey) return;
+    titleClicks++;
+    clearTimeout(titleTimer);
+    titleTimer = setTimeout(function () { titleClicks = 0; }, 3000);
+    if (titleClicks >= 5) {
+      titleClicks = 0;
+      document.getElementById('loginMask').classList.add('show');
+      document.getElementById('adminPwd').value = '';
+      setTimeout(function () { document.getElementById('adminPwd').focus(); }, 50);
+    }
+  });
+
+  function tryLogin() {
+    var pwd = document.getElementById('adminPwd').value;
+    api('POST', '/api/admin/login', { password: pwd })
+      .then(function () {
+        adminKey = pwd;
+        localStorage.setItem(ADMIN_KEY, pwd);
+        document.getElementById('loginMask').classList.remove('show');
+        applyAdminUi();
+        return load();
+      })
+      .then(function () { toast('管理员模式已开启'); })
+      .catch(function (e) { toast(e.message, true); });
+  }
+  document.getElementById('loginGo').addEventListener('click', tryLogin);
+  document.getElementById('adminPwd').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') tryLogin();
+  });
+  document.getElementById('loginCancel').addEventListener('click', function () {
+    document.getElementById('loginMask').classList.remove('show');
+  });
+
+  document.getElementById('exitAdminBtn').addEventListener('click', function () {
+    adminKey = '';
+    localStorage.removeItem(ADMIN_KEY);
+    applyAdminUi();
+    load();
+    toast('已退出管理员模式');
+  });
+
+  document.getElementById('editSave').addEventListener('click', function () {
+    var mask = document.getElementById('editMask');
+    var id = mask.getAttribute('data-id');
+    var term = document.getElementById('editTerm').value.trim();
+    var note = document.getElementById('editNote').value.trim();
+    if (!term) { toast('流行词不能为空', true); return; }
+    api('PATCH', '/api/admin/words/' + id, { term: term, note: note }, true)
+      .then(function () { mask.classList.remove('show'); return load(); })
+      .then(function () { toast('已保存'); })
+      .catch(function (e) { toast(e.message, true); });
+  });
+  document.getElementById('editCancel').addEventListener('click', function () {
+    document.getElementById('editMask').classList.remove('show');
+  });
+
+  /* ---- 账号管理 ---- */
+  function shortId(id) {
+    var s = String(id);
+    return s.length > 10 ? s.slice(0, 10) + '…' : s;
+  }
+
+  function loadAccounts() {
+    var list = document.getElementById('acctList');
+    list.innerHTML = '<div class="acct-empty">加载中…</div>';
+    api('GET', '/api/admin/accounts', null, true).then(function (data) {
+      var accounts = data.accounts || [];
+      if (!accounts.length) {
+        list.innerHTML = '<div class="acct-empty">还没有访客提交过词条或投票</div>';
+        return;
+      }
+      list.innerHTML = accounts.map(function (a) {
+        var terms = a.terms && a.terms.length ? a.terms.join('、') : '（无词条）';
+        return '<div class="acct-row' + (a.banned ? ' banned' : '') + '">' +
+          '<div class="acct-info">' +
+          '<div class="acct-id">' + esc(shortId(a.voterId)) + (a.banned ? '<span class="badge-ban">已禁言</span>' : '') + '</div>' +
+          '<div class="acct-stat">提交 ' + a.wordsCount + ' 个词 · 投出 ' + a.votesCount + ' 票</div>' +
+          '<div class="acct-terms">词条：' + esc(terms) + '</div>' +
+          '</div>' +
+          '<button class="mini-btn' + (a.banned ? '' : ' warn') + '" data-voter="' + esc(a.voterId) + '" data-banned="' + (a.banned ? '1' : '0') + '">' +
+          (a.banned ? '解除禁言' : '禁言') + '</button>' +
+          '</div>';
+      }).join('');
+    }).catch(function (e) {
+      list.innerHTML = '<div class="acct-empty">' + esc(e.message) + '</div>';
+    });
+  }
+
+  document.getElementById('acctBtn').addEventListener('click', function () {
+    document.getElementById('acctMask').classList.add('show');
+    loadAccounts();
+  });
+  document.getElementById('acctClose').addEventListener('click', function () {
+    document.getElementById('acctMask').classList.remove('show');
+  });
+
+  document.getElementById('acctList').addEventListener('click', function (ev) {
+    var btn = ev.target.closest('button[data-voter]');
+    if (!btn) return;
+    var voter = btn.getAttribute('data-voter');
+    var banned = btn.getAttribute('data-banned') === '1';
+    if (!banned && !window.confirm('确定禁言该账号？禁言后其无法提名新词、无法投票（已投的票保留）。')) return;
+    api('POST', banned ? '/api/admin/unban' : '/api/admin/ban', { voterId: voter }, true)
+      .then(loadAccounts)
+      .then(function () { toast(banned ? '已解除禁言' : '已禁言该账号'); })
+      .catch(function (e) { toast(e.message, true); });
+  });
+
+  applyAdminUi();
+  load();
+})();
+</script>
+</body>
+</html>
